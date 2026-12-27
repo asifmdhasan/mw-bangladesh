@@ -338,24 +338,54 @@ class AdminController extends Controller
 
     public function newsletter(): View { return view('admin.newsletter', ['subscribers' => DB::table('newsletter_subscribers')->latest()->paginate(30)]); }
 
-    public function deleteHeaderAd(): RedirectResponse
+    public function advertisements(): View
     {
-        $asset = DB::table('site_settings')->where('key', 'header_ad')->value('value');
-        DB::table('site_settings')->whereIn('key', ['header_ad', 'header_ad_url', 'header_ad_alt'])->delete();
+        return view('admin.advertisements', ['settings' => DB::table('site_settings')->pluck('value', 'key')]);
+    }
 
-        if ($asset && str_starts_with($asset, 'uploads/site/') && File::exists(public_path($asset))) {
-            File::delete(public_path($asset));
+    public function updateAdvertisement(Request $request, string $placement): RedirectResponse
+    {
+        abort_unless(in_array($placement, ['header', 'footer'], true), 404);
+        $key = $placement.'_ad';
+        $data = $request->validate([
+            $key => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'],
+            $key.'_url' => ['nullable', 'url:http,https', 'max:500'],
+            $key.'_alt' => ['nullable', 'string', 'max:160'],
+        ]);
+
+        if ($request->hasFile($key)) {
+            $oldAsset = DB::table('site_settings')->where('key', $key)->value('value');
+            $image = $request->file($key);
+            $fileName = Str::uuid().'.'.$image->guessExtension();
+            File::ensureDirectoryExists(public_path('uploads/site'));
+            $image->move(public_path('uploads/site'), $fileName);
+            $data[$key] = 'uploads/site/'.$fileName;
+            DB::table('site_settings')->updateOrInsert(['key' => $key], ['value' => $data[$key], 'updated_at' => now(), 'created_at' => now()]);
+            if ($oldAsset && str_starts_with($oldAsset, 'uploads/site/') && File::exists(public_path($oldAsset))) File::delete(public_path($oldAsset));
         }
+        unset($data[$key]);
+        foreach ($data as $name => $value) DB::table('site_settings')->updateOrInsert(['key' => $name], ['value' => $value, 'updated_at' => now(), 'created_at' => now()]);
 
-        return back()->with('status', 'Header banner deleted.');
+        return back()->with('status', ucfirst($placement).' advertisement saved.');
+    }
+
+    public function deleteAdvertisement(string $placement): RedirectResponse
+    {
+        abort_unless(in_array($placement, ['header', 'footer'], true), 404);
+        $key = $placement.'_ad';
+        $asset = DB::table('site_settings')->where('key', $key)->value('value');
+        DB::table('site_settings')->whereIn('key', [$key, $key.'_url', $key.'_alt'])->delete();
+        if ($asset && str_starts_with($asset, 'uploads/site/') && File::exists(public_path($asset))) File::delete(public_path($asset));
+
+        return back()->with('status', ucfirst($placement).' advertisement deleted.');
     }
 
     public function settings(): View { return view('admin.settings', ['settings' => DB::table('site_settings')->pluck('value', 'key')]); }
 
     public function updateSettings(Request $request): RedirectResponse
     {
-        $data = $request->validate(['site_title' => ['required', 'string', 'max:120'], 'tagline' => ['nullable', 'string', 'max:240'], 'ga_measurement_id' => ['nullable', 'regex:/^G-[A-Z0-9]+$/i'], 'adsense_publisher_id' => ['nullable', 'regex:/^ca-pub-[0-9]+$/'], 'facebook_url' => ['nullable', 'url', 'max:500'], 'instagram_url' => ['nullable', 'url', 'max:500'], 'youtube_url' => ['nullable', 'url', 'max:500'], 'site_logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,svg,webp', 'max:5120'], 'favicon' => ['nullable', 'file', 'mimes:ico,png,svg,webp', 'max:2048'], 'footer_logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,svg,webp', 'max:5120'], 'admin_logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,svg,webp', 'max:5120'], 'header_ad' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:5120'], 'header_ad_url' => ['nullable', 'url:http,https', 'max:500'], 'header_ad_alt' => ['nullable', 'string', 'max:160'], 'remove_header_ad' => ['nullable', 'boolean']]);
-        foreach (['site_logo', 'favicon', 'footer_logo', 'admin_logo', 'header_ad'] as $uploadKey) {
+        $data = $request->validate(['site_title' => ['required', 'string', 'max:120'], 'tagline' => ['nullable', 'string', 'max:240'], 'ga_measurement_id' => ['nullable', 'regex:/^G-[A-Z0-9]+$/i'], 'adsense_publisher_id' => ['nullable', 'regex:/^ca-pub-[0-9]+$/'], 'facebook_url' => ['nullable', 'url', 'max:500'], 'instagram_url' => ['nullable', 'url', 'max:500'], 'youtube_url' => ['nullable', 'url', 'max:500'], 'site_logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,svg,webp', 'max:5120'], 'favicon' => ['nullable', 'file', 'mimes:ico,png,svg,webp', 'max:2048'], 'footer_logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,svg,webp', 'max:5120'], 'admin_logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,svg,webp', 'max:5120']]);
+        foreach (['site_logo', 'favicon', 'footer_logo', 'admin_logo'] as $uploadKey) {
             if (! $request->hasFile($uploadKey)) continue;
             $oldAsset = DB::table('site_settings')->where('key', $uploadKey)->value('value');
             $image = $request->file($uploadKey);
@@ -366,12 +396,7 @@ class AdminController extends Controller
             DB::table('site_settings')->updateOrInsert(['key' => $uploadKey], ['value' => $assetPath, 'updated_at' => now(), 'created_at' => now()]);
             if ($oldAsset && str_starts_with($oldAsset, 'uploads/site/') && File::exists(public_path($oldAsset))) File::delete(public_path($oldAsset));
         }
-        if ($request->boolean('remove_header_ad') && ! $request->hasFile('header_ad')) {
-            $oldAsset = DB::table('site_settings')->where('key', 'header_ad')->value('value');
-            DB::table('site_settings')->where('key', 'header_ad')->delete();
-            if ($oldAsset && str_starts_with($oldAsset, 'uploads/site/') && File::exists(public_path($oldAsset))) File::delete(public_path($oldAsset));
-        }
-        unset($data['site_logo'], $data['favicon'], $data['footer_logo'], $data['admin_logo'], $data['header_ad'], $data['remove_header_ad']);
+        unset($data['site_logo'], $data['favicon'], $data['footer_logo'], $data['admin_logo']);
         foreach ($data as $key => $value) DB::table('site_settings')->updateOrInsert(['key' => $key], ['value' => $value, 'updated_at' => now(), 'created_at' => now()]);
         return back()->with('status', 'Site settings saved.');
     }

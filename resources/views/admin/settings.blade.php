@@ -31,29 +31,6 @@
         </div>
     </div>
     <div class="admin-panel p-4 mb-4">
-        <div class="settings-section-title"><i class="bi bi-badge-ad"></i><div><h2>Header advertisement</h2><p>Banner displayed between the site logo and search on desktop.</p></div></div>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label class="form-label" for="header_ad">Banner image or GIF</label>
-                <input class="form-control" id="header_ad" name="header_ad" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif">
-                <div class="form-text">Recommended size 728 × 90 px. JPG, JPEG, PNG, WebP or GIF. Maximum 5 MB.</div>
-                <div class="form-text" id="header-ad-dimensions" aria-live="polite"></div>
-            </div>
-            <div class="col-md-6">
-                <label class="form-label" for="header_ad_url">Destination URL (optional)</label>
-                <input class="form-control" id="header_ad_url" name="header_ad_url" type="url" maxlength="500" value="{{ old('header_ad_url', $settings['header_ad_url'] ?? '') }}" placeholder="https://example.com">
-                <label class="form-label mt-3" for="header_ad_alt">Image description</label>
-                <input class="form-control" id="header_ad_alt" name="header_ad_alt" maxlength="160" value="{{ old('header_ad_alt', $settings['header_ad_alt'] ?? '') }}" placeholder="Advertiser or campaign name">
-            </div>
-            <div class="col-12">
-                <img id="header-ad-preview" @if(!empty($settings['header_ad'])) src="{{ asset($settings['header_ad']) }}" @else hidden @endif alt="Banner preview" style="max-width:100%;width:728px;height:auto">
-                @if(!empty($settings['header_ad']))
-                    <button class="btn btn-outline-danger btn-sm mt-2" type="submit" form="delete-header-ad-form">Delete banner</button>
-                @endif
-            </div>
-        </div>
-    </div>
-    <div class="admin-panel p-4 mb-4">
         <div class="settings-section-title"><i class="bi bi-graph-up-arrow"></i><div><h2>Analytics & advertising</h2><p>Enter IDs from your Google accounts. Tracking loads on public magazine pages.</p></div></div>
         <div class="row g-3">
             <div class="col-md-6"><label class="form-label" for="ga_measurement_id">Google Analytics 4 Measurement ID</label><input id="ga_measurement_id" class="form-control" name="ga_measurement_id" value="{{ old('ga_measurement_id',$settings['ga_measurement_id'] ?? '') }}" placeholder="G-XXXXXXXXXX"><div class="form-text">Find it in Google Analytics → Admin → Data streams.</div></div>
@@ -70,36 +47,4 @@
     </div>
     <button class="btn btn-danger btn-lg"><i class="bi bi-check2 me-2"></i>Save settings</button>
 </form>
-<script>
-(() => {
-    const input = document.getElementById('header_ad');
-    const preview = document.getElementById('header-ad-preview');
-    const dimensions = document.getElementById('header-ad-dimensions');
-    const original = preview.getAttribute('src');
-    let objectUrl;
-    input.addEventListener('change', () => {
-        if (objectUrl) URL.revokeObjectURL(objectUrl);
-        const file = input.files[0];
-        if (!file) {
-            if (original) preview.src = original;
-            else preview.removeAttribute('src');
-            preview.hidden = !original;
-            dimensions.textContent = '';
-            return;
-        }
-        objectUrl = URL.createObjectURL(file);
-        preview.onload = () => {
-            dimensions.textContent = 'Selected image: ' + preview.naturalWidth + ' × ' + preview.naturalHeight + ' px';
-        };
-        preview.onerror = () => { dimensions.textContent = 'Unable to preview this image.'; };
-        preview.src = objectUrl;
-        preview.hidden = false;
-    });
-})();
-</script>
-@if(!empty($settings['header_ad']))
-<form id="delete-header-ad-form" method="POST" action="{{ route('admin.settings.header-ad.delete') }}" onsubmit="return confirm('Delete the current header banner?')">
-    @csrf @method('DELETE')
-</form>
-@endif
 @endsection

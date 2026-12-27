@@ -36,7 +36,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/newsletter', [AdminController::class, 'newsletter'])->name('newsletter.index');
         Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
         Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
-        Route::delete('/settings/header-ad', [AdminController::class, 'deleteHeaderAd'])->name('settings.header-ad.delete');
+        Route::get('/advertisements', [AdminController::class, 'advertisements'])->name('advertisements.index');
+        Route::put('/advertisements/{placement}', [AdminController::class, 'updateAdvertisement'])->whereIn('placement', ['header', 'footer'])->name('advertisements.update');
+        Route::delete('/advertisements/{placement}', [AdminController::class, 'deleteAdvertisement'])->whereIn('placement', ['header', 'footer'])->name('advertisements.delete');
     });
 });
 

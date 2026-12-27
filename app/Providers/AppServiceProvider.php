@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        View::composer(['layouts.magazine', 'layouts.app', 'layouts.guest', 'layouts.admin'], function ($view) {
+        View::composer(['layouts.magazine', 'layouts.app', 'layouts.guest', 'layouts.admin', 'magazine.partials.newsletter'], function ($view) {
             $settings = Schema::hasTable('site_settings') ? DB::table('site_settings')->pluck('value', 'key') : collect();
             $view->with('siteSettings', $settings);
         });
