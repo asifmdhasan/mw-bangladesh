@@ -2,7 +2,7 @@
     @if(strtolower($category->name) === 'more') @continue @endif
     @php($isMagazineMenu = $category->slug === 'magazine')
     @php($menuUrl = $isMagazineMenu ? route('archive') : $category->url)
-    @php($menuName = $isMagazineMenu ? 'Magazine Archive' : $category->name)
+    @php($menuName = $isMagazineMenu ? 'Magazine' : $category->name)
     <div class="mobile-drawer-item {{ $category->children->isNotEmpty() ? 'has-children' : '' }}">
         <div class="mobile-drawer-item-row">
             <a class="mobile-drawer-link {{ ($isMagazineMenu ? request()->routeIs('archive') : request()->url() === $menuUrl) ? 'active' : '' }}" href="{{ $menuUrl }}">{{ $menuName }}</a>

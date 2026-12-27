@@ -418,3 +418,5 @@
   .brand-row:has(.header-ad){height:auto;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px;gap:8px}
   .brand-row .header-ad{order:3;flex:0 0 100%;max-width:100%}
 }
+
+.nav-strip .nav-link{font-weight:700}

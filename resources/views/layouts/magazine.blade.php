@@ -43,7 +43,7 @@
                 @if(strtolower($category->name) === 'more') @continue @endif
                 @php($isMagazineMenu = $category->slug === 'magazine')
                 @php($menuUrl = $isMagazineMenu ? route('archive') : $category->url)
-                @php($menuName = $isMagazineMenu ? 'Magazine Archive' : $category->name)
+                @php($menuName = $isMagazineMenu ? 'Magazine' : $category->name)
                 @if($category->children->isEmpty())
                     <a class="nav-link {{ request()->url() === $menuUrl ? 'active' : '' }}" href="{{ $menuUrl }}">{{ $menuName }}</a>
                 @else
