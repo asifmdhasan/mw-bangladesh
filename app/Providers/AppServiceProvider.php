@@ -30,8 +30,27 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.magazine', function ($view) {
             $categories = Schema::hasTable('categories') && Schema::hasColumn('categories', 'parent_id')
-                ? Category::with('children')->whereNull('parent_id')->whereHas('children')->orderBy('name')->get()
+                ? Category::with('children')->whereNull('parent_id')
+                    ->where(fn ($query) => $query->whereHas('children')->orWhere('slug', 'cover-story'))
+                    ->orderBy('name')->get()
                 : collect();
+            $magazine = $categories->firstWhere('slug', 'magazine');
+            $coverStory = $categories->firstWhere('slug', 'cover-story')
+                ?? $magazine?->children->firstWhere('slug', 'cover-story');
+
+            if ($coverStory) {
+                $coverStory->setRelation('children', collect());
+                if ($magazine) {
+                    $magazine->setRelation('children', collect());
+                }
+                $categories = $categories->reject(fn ($category) => $category->is($coverStory) || ($magazine && $category->is($magazine)) || $category->slug === 'more')
+                    ->prepend($coverStory);
+                if ($magazine) {
+                    $categories->push($magazine);
+                }
+                $categories = $categories->values();
+            }
+
             $view->with('navigationCategories', $categories);
         });
     }

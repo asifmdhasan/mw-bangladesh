@@ -11,18 +11,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('css/custom.css') }}?v={{ filemtime(public_path('css/custom.css')) }}" rel="stylesheet">
-    <link href="{{ asset('css/custom-cursor.css') }}?v={{ filemtime(public_path('css/custom-cursor.css')) }}" rel="stylesheet">
     @if(!empty($siteSettings['ga_measurement_id']))
     <script async src="https://www.googletagmanager.com/gtag/js?id={{ rawurlencode($siteSettings['ga_measurement_id']) }}"></script>
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',@json($siteSettings['ga_measurement_id']));</script>
     @endif
     @if(!empty($siteSettings['adsense_publisher_id']))<meta name="google-adsense-account" content="{{ $siteSettings['adsense_publisher_id'] }}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ rawurlencode($siteSettings['adsense_publisher_id']) }}" crossorigin="anonymous"></script>@endif
+    <link href="{{ asset('css/custom-cursor.css') }}?v={{ filemtime(public_path('css/custom-cursor.css')) }}" rel="stylesheet">
 </head>
 <body>
     @include('partials.frontend-mobile-navigation')
     <div class="mobile-site-shell" id="mobileSiteShell">
     <header class="site-header">
-        <div class="container brand-row"><a class="mw-logo" href="{{ route('home') }}" aria-label="MW Bangladesh">@if(!empty($siteSettings['site_logo']))<img src="{{ asset($siteSettings['site_logo']) }}" alt="{{ $siteSettings['site_title'] ?? "MW Bangladesh" }}">@else<span>MW</span><small>BANGLADESH</small>@endif</a><div class="header-actions">
+        <div class="container brand-row"><a class="mw-logo" href="{{ route('home') }}" aria-label="MW Bangladesh">@if(!empty($siteSettings['site_logo']))<img src="{{ asset($siteSettings['site_logo']) }}" alt="{{ $siteSettings['site_title'] ?? "MW Bangladesh" }}">@else<span>MW</span><small>BANGLADESH</small>@endif</a>
+            @if(!empty($siteSettings['header_ad']))
+            <div class="header-ad">
+                @if(!empty($siteSettings['header_ad_url']))<a href="{{ $siteSettings['header_ad_url'] }}" aria-label="{{ ($siteSettings['header_ad_alt'] ?? '') ?: 'Advertisement' }}">@endif
+                <img src="{{ asset($siteSettings['header_ad']) }}" alt="{{ ($siteSettings['header_ad_alt'] ?? '') ?: 'Advertisement' }}" width="728" height="90">
+                @if(!empty($siteSettings['header_ad_url']))</a>@endif
+            </div>
+            @endif
+            <div class="header-actions">
             <form class="nav-search d-none d-md-flex" action="{{ route('articles.index') }}" data-search-url="{{ route('search.suggestions') }}" role="search">
                 <input name="q" type="search" aria-label="Search" aria-autocomplete="list" aria-controls="nav-search-results" aria-expanded="false" autocomplete="off" placeholder="Search">
                 <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
@@ -33,11 +41,14 @@
         <nav class="navbar navbar-expand-lg nav-strip"><div class="container"><button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button><div class="collapse navbar-collapse justify-content-center" id="mainNav"><div class="navbar-nav">
             @foreach($navigationCategories as $category)
                 @if(strtolower($category->name) === 'more') @continue @endif
+                @php($isMagazineMenu = $category->slug === 'magazine')
+                @php($menuUrl = $isMagazineMenu ? route('archive') : $category->url)
+                @php($menuName = $isMagazineMenu ? 'Magazine Archive' : $category->name)
                 @if($category->children->isEmpty())
-                    <a class="nav-link" href="{{ $category->url }}">{{ $category->name }}</a>
+                    <a class="nav-link {{ request()->url() === $menuUrl ? 'active' : '' }}" href="{{ $menuUrl }}">{{ $menuName }}</a>
                 @else
                     <div class="nav-item dropdown category-navigation">
-                        <a class="nav-link category-nav-parent {{ isset($activeParentCategory) && $activeParentCategory->is($category) ? 'active' : '' }}" href="{{ $category->url }}">{{ $category->name }}</a>
+                        <a class="nav-link category-nav-parent {{ ($isMagazineMenu ? request()->routeIs('archive') : (isset($activeParentCategory) && $activeParentCategory->is($category))) ? 'active' : '' }}" href="{{ $menuUrl }}">{{ $menuName }}</a>
                         <button class="category-nav-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Show {{ $category->name }} categories"><span class="visually-hidden">Toggle {{ $category->name }} categories</span></button>
                         <div class="dropdown-menu category-nav-menu">
                             @foreach($category->children as $child)
@@ -47,7 +58,6 @@
                     </div>
                 @endif
             @endforeach
-            <a class="nav-link more-nav-link {{ request()->routeIs('archive') ? 'active' : '' }}" href="{{ route('archive') }}">More</a>
         </div></div></div></nav>
     </header>
     @if(isset($activeParentCategory) && $activeParentCategory->children->isNotEmpty())
@@ -125,10 +135,10 @@
         <a href="{{ route('home') }}" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></a>
         <button type="button" id="mobileBottomSearch" aria-label="Open search" aria-expanded="false" aria-controls="mobileSearchPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
     </nav>
-    <div class="cur cur-ripple" data-cursor="ripple" role="img" aria-label="Ripple cursor demo" aria-hidden="true">
+    <div class="cur cur-ripple" data-cursor="ripple" aria-hidden="true">
         <span class="cur-hint mono" aria-hidden="true">hover</span>
         <span class="cur-word" aria-hidden="true"></span>
-        <i class="cursor" style="--i:0"></i>
+        <i class="cursor"></i>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/custom.js') }}"></script>

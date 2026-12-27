@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\DB;
 class CategorySeeder extends Seeder
 {
     private const HIERARCHY = [
-        'Magazine' => ['Cover Story', 'From the Magazine', 'Web Special'],
+        'Cover Story' => [],
+        'Magazine' => ['From the Magazine', 'Web Special', 'Fast Forward'],
         'Entertainment' => ['Binge', 'Cinema'],
         'Culture' => ['Art', 'Astrology', 'Books', 'Features', 'Music', 'Pop Culture'],
         'Experiences' => ['Destination', 'Food & Drink', 'Heritage', 'Travel'],
@@ -19,7 +20,6 @@ class CategorySeeder extends Seeder
         'Sports' => ['Cricket', 'Football'],
         'Tech' => ['Gadgets'],
         'Wheels' => ['Auto', 'Car & Bike Special'],
-        'More' => ['Fast Forward'],
         'Events' => ['Dhaka Diorama'],
     ];
 
@@ -45,9 +45,9 @@ class CategorySeeder extends Seeder
         $parentId = $parent?->id;
         $category = Category::where('name', $name)->where('parent_id', $parentId)->first();
 
-        // Reuse existing root categories when the requested structure moves them under a parent.
-        if (! $category && $parent) {
-            $category = Category::where('name', $name)->whereNull('parent_id')->first();
+        // Preserve existing category IDs and article associations when moving categories.
+        if (! $category) {
+            $category = Category::where('name', $name)->orderBy('id')->first();
         }
 
         $category ??= new Category();

@@ -36,6 +36,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/newsletter', [AdminController::class, 'newsletter'])->name('newsletter.index');
         Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
         Route::put('/settings', [AdminController::class, 'updateSettings'])->name('settings.update');
+        Route::delete('/settings/header-ad', [AdminController::class, 'deleteHeaderAd'])->name('settings.header-ad.delete');
     });
 });
 

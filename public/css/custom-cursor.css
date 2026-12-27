@@ -74,8 +74,8 @@ body.custom-cursor-active .cur {
     background: var(--c);
     transform: translate(-50%, -50%);
     transition:
-        left .06s linear,
-        top .06s linear,
+        left .02s linear,
+        top .02s linear,
         width .18s ease,
         height .18s ease;
     pointer-events: none;
@@ -95,8 +95,8 @@ body.custom-cursor-active .cur {
     opacity: clamp(.35, var(--speed), .75);
     transform: translate(-50%, -50%);
     transition:
-        left .22s cubic-bezier(.22, 1, .36, 1),
-        top .22s cubic-bezier(.22, 1, .36, 1),
+        left .07s ease-out,
+        top .07s ease-out,
         width .22s cubic-bezier(.22, 1, .36, 1),
         height .22s cubic-bezier(.22, 1, .36, 1),
         opacity .18s ease;
@@ -169,4 +169,15 @@ body.custom-cursor-active .cur {
         animation: none !important;
         transition: none !important;
     }
+}
+
+/* Arrow hotspot stays at the mouse position while the ripple animates. */
+.cur .cursor,
+.cur.cur-ripple .cursor,
+.cur.cur-ripple.is-ripple .cursor {
+    width: 22px;
+    height: 26px;
+    border-radius: 0;
+    background: transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2226%22%20viewBox%3D%220%200%2022%2026%22%3E%3Cpath%20d%3D%22M2%202%20L2%2021%20L7.5%2015.5%20L11.5%2024%20L15%2022.3%20L11%2014%20L19%2014%20Z%22%20fill%3D%22%23E72429%22%20stroke%3D%22white%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") no-repeat left top / contain;
+    transform: translate(-2px, -2px);
 }
